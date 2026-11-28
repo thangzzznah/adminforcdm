@@ -737,9 +737,53 @@ function flash(k,t,d,ms){return new Promise(res=>{
  e.querySelector('h3').textContent=t||(ok?'Thành công':'Thất bại');
  const p=e.querySelector('p');if(d)p.textContent=d;else p.remove();
  document.body.appendChild(e);
- const life=ms||(String(d||'').length>80?2400:1000);
+ const life=ms||(String(d||'').length>80?2400:1800);
  setTimeout(()=>e.classList.add('out'),life-220);setTimeout(()=>{e.remove();res(true)},life)})}
 window.alert=m=>{m=String(m);const k=dk(m);if(k=='ok'||k=='err')return flash(k,k=='ok'?'Thành công':'Thất bại',m);return dlg({k,m})};
+/* ===== Nút Refresh ở mọi tab ===== */
+(function(){
+const css=document.createElement('style');
+css.textContent='.rfb{display:inline-flex;align-items:center;gap:6px}.rfb svg{flex:none}.rfb.sp svg{animation:rfs .8s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}.rfb:disabled{opacity:.7;cursor:wait}.rfb.fl{position:fixed;right:16px;bottom:16px;z-index:60;box-shadow:0 6px 20px #0003}';
+document.head.appendChild(css);
+const ICON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+let busy=false;
+async function refreshData(){
+ if(busy||!me)return;busy=true;
+ const bt=document.getElementById('rfb');if(bt){bt.classList.add('sp');bt.disabled=true}
+ try{
+  await Promise.all(Object.keys(S).filter(c=>Array.isArray(S[c])).map(async c=>{
+   let k=db.collection(c);
+   if(c=='orders'||c=='stockLogs')k=k.orderBy('createdAt','desc').limit(c=='orders'?2000:500);
+   const s=await k.get();
+   S[c]=s.docs.map(x=>({id:x.id,...x.data()}));
+  }));
+  const d=await db.collection('settings').doc('main').get();
+  if(d.exists)Object.assign(st,d.data());
+  S._p=1;
+  render();
+  flash('ok','Đã cập nhật','Dữ liệu mới nhất đã được tải lại');
+ }catch(e){
+  flash('err','Không tải lại được',e.code||e.message||'Lỗi không xác định');
+  const b2=document.getElementById('rfb');if(b2){b2.classList.remove('sp');b2.disabled=false}
+ }
+ busy=false;
+}
+window.refreshData=refreshData;
+function addRf(){
+ if(!me||document.getElementById('rfb'))return;
+ const m=document.getElementById('main');if(!m)return;
+ const b=document.createElement('button');b.id='rfb';b.type='button';b.className='rfb';
+ b.innerHTML=ICON+'Refresh';b.title='Tải lại và cập nhật dữ liệu';b.onclick=refreshData;
+ const bt=m.querySelector('.top .btns'),tp=m.querySelector('.top');
+ if(bt)bt.insertBefore(b,bt.firstChild);
+ else if(tp)tp.appendChild(b);
+ else{const qr=m.querySelector('.qrow');if(qr){b.classList.add('scb');qr.appendChild(b)}else{b.classList.add('fl');m.appendChild(b)}}
+}
+const _r2=render;render=function(){_r2.apply(this,arguments);try{addRf()}catch(e){console.warn(e)}};
+const mn=document.getElementById('main');
+if(mn)new MutationObserver(()=>{try{addRf()}catch(e){}}).observe(mn,{childList:true});
+})();
+
 
 /* ===== Đồng bộ đơn đang chờ giữa mọi thiết bị (Firestore: pendingBills) ===== */
 okAnim=function(t,d){return flash('ok',t,d)};
