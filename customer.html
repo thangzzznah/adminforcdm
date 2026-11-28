@@ -262,6 +262,34 @@ html,body{overflow-x:hidden;max-width:100%}
  #root:has(.lgw) .lgw .bt{text-align:left;margin-top:18px}
  #root:has(.lgw) .card{left:auto!important;right:6vw!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:min(440px,calc(100vw - 48px))!important;max-width:440px!important;max-height:88vh;border-radius:30px!important;padding:34px!important}
 }
+
+/* ===== Popup thành công / thất bại (animation + tiêu đề + chi tiết, tự tắt sau 1 giây) ===== */
+#flash{position:fixed;inset:0;z-index:500;display:grid;place-items:center;pointer-events:none;background:#1f151126;animation:flb .18s ease both}
+#flash.out{animation:flo .22s ease forwards}
+@keyframes flb{from{opacity:0}}@keyframes flo{to{opacity:0}}
+#flash .fc{background:var(--paper);border-radius:32px;padding:30px 40px 26px;min-width:260px;max-width:min(88vw,380px);text-align:center;box-shadow:0 30px 80px #0004;animation:fcp .42s cubic-bezier(.2,.9,.3,1.35) both}
+#flash.ferr .fc{animation:fcp .42s cubic-bezier(.2,.9,.3,1.35) both,fsh .4s .32s ease}
+@keyframes fcp{from{transform:scale(.7) translateY(14px);opacity:0}}
+@keyframes fsh{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+#flash.fok{--fc:#2f7a55}#flash.ferr{--fc:#b23b2a}
+#flash .fi{position:relative;width:96px;height:96px;margin:0 auto 16px}
+#flash .fi:before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--fc);opacity:.13;transform:scale(0);animation:fdp .45s .08s cubic-bezier(.2,.9,.3,1.4) forwards}
+@keyframes fdp{to{transform:scale(1)}}
+#flash .fi svg{position:relative;width:96px;height:96px;overflow:visible}
+#flash .c{fill:none;stroke:var(--fc);stroke-width:5;stroke-linecap:round;stroke-dasharray:214;stroke-dashoffset:214;transform-origin:50% 50%;transform:rotate(-90deg);animation:fdr .4s .05s ease-out forwards}
+#flash .m{fill:none;stroke:var(--fc);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:fdr .28s .3s ease-out forwards}
+#flash .m2{animation-delay:.42s}
+@keyframes fdr{to{stroke-dashoffset:0}}
+#flash .fr{position:absolute;inset:0;border-radius:50%;border:3px solid var(--fc);opacity:0;animation:frp .7s .15s ease-out forwards}
+@keyframes frp{from{opacity:.55;transform:scale(.75)}to{opacity:0;transform:scale(1.75)}}
+#flash .fi i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--fc);opacity:0;animation:fpt .62s .3s ease-out forwards}
+#flash .fi i:nth-of-type(even){background:#e6b422;width:5px;height:5px;margin:-2.5px}
+@keyframes fpt{0%{opacity:1;transform:rotate(var(--a)) translateY(-40px) scale(.3)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--d) * -1 - 18px)) scale(1)}}
+#flash h3{margin:0;font-size:21px;font-weight:700;animation:fup .3s .22s both}
+#flash p{margin:7px 0 0;color:var(--mut);font-size:14.5px;line-height:1.5;white-space:pre-line;word-break:break-word;animation:fup .3s .3s both}
+@keyframes fup{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#flash .c,#flash .m{stroke-dashoffset:0!important}#flash .fi:before{transform:scale(1)!important}}
+html.rm #flash .c,html.rm #flash .m{stroke-dashoffset:0!important}html.rm #flash .fi:before{transform:scale(1)!important}
 </style></head><body><div id="splash"><div class="sp0"><svg class="cup" viewBox="-6 -4 132 124" width="132" height="124"><g class="stm"><path d="M40 28c-7-9 7-13 0-24"/><path d="M60 28c-7-9 7-13 0-24"/><path d="M80 28c-7-9 7-13 0-24"/></g><path class="cb" d="M20 40h80v26a32 32 0 0 1-32 32H52a32 32 0 0 1-32-32z"/><path class="ch2" d="M100 50h6a11 11 0 0 1 0 22h-9"/><path class="sa" d="M10 108h100"/></svg><div class="sw">De Maman</div><div class="ssub">COFFEE</div><div class="lbar"><i></i></div></div></div><div id="root"></div>
 <script>
 window.addEventListener("error",e=>{try{dlg({k:"err",m:"Lỗi: "+e.message})}catch(_){}});
@@ -322,7 +350,7 @@ function cnt(e,a,b){if(!e||matchMedia('(prefers-reduced-motion:reduce)').matches
 document.addEventListener('pointermove',e=>{const m=e.target.closest&&e.target.closest('.member');if(!m||PFV.n3!==true)return;const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;m.style.transition='transform .1s';m.style.transform=`perspective(900px) rotateY(${x*12}deg) rotateX(${-y*10}deg)`});
 document.addEventListener('pointerout',e=>{const m=e.target.closest&&e.target.closest('.member');if(m&&!m.contains(e.relatedTarget)){m.style.transition='';m.style.transform=''}});
 let bcTok=null,bcExp=0,bcT=0,bcU=null;
-function toast(m){dlg({k:dk(m),m,auto:2400})}
+function toast(m){const k=dk(m);flash(k=='err'?'err':'ok',k=='err'?'Thất bại':'Thành công',m)}
 async function revealBc(){if(bcTok)return;const a=new Uint32Array(1);crypto.getRandomValues(a);const t='TK'+String(a[0]).padStart(10,'0');try{await db.collection('scanTokens').doc(t).set({custId:c.id,custName:c.name,used:false,createdAt:FV.serverTimestamp()})}catch(e){return toast('Không tạo được mã: '+e.code)}
 bcTok=t;bcExp=Date.now()+(+PFV.bcs||30)*1000;bcU=db.collection('scanTokens').doc(t).onSnapshot(d=>{if(d.exists&&d.data().used&&bcTok==t)endBc('Mã đã được quét thành công')});bcT=setInterval(()=>{const s=Math.ceil((bcExp-Date.now())/1000);if(s<=0)endBc('Mã đã hết hạn');else{const e=$('#cd');if(e)e.textContent=s}},400);draw()}
 function endBc(m){clearInterval(bcT);if(bcU)bcU();const t=bcTok;bcTok=null;if(t)db.collection('scanTokens').doc(t).update({used:true}).catch(()=>{});if(m)toast(m);draw()}
@@ -454,6 +482,19 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener&&matchMedia('(prefers
 scan();
 })();
 
+
+/* ===== Popup thành công/thất bại dùng chung ===== */
+function flash(k,t,d,ms){return new Promise(res=>{
+ const old=document.getElementById('flash');if(old)old.remove();
+ const ok=k=='ok',e=document.createElement('div');e.id='flash';e.className=ok?'fok':'ferr';
+ const P=ok?Array.from({length:10},(_,i)=>`<i style="--a:${i*36}deg;--d:${44+(i%3)*8}px"></i>`).join(''):'';
+ e.innerHTML=`<div class="fc" role="status"><div class="fi"><span class="fr"></span>${P}<svg viewBox="0 0 80 80" aria-hidden="true"><circle class="c" cx="40" cy="40" r="34"/>${ok?'<path class="m" d="M25 41l11 11 20-23"/>':'<path class="m" d="M28 28l24 24"/><path class="m m2" d="M52 28L28 52"/>'}</svg></div><h3></h3><p></p></div>`;
+ e.querySelector('h3').textContent=t||(ok?'Thành công':'Thất bại');
+ const p=e.querySelector('p');if(d)p.textContent=d;else p.remove();
+ document.body.appendChild(e);
+ const life=ms||(String(d||'').length>80?2400:1000);
+ setTimeout(()=>e.classList.add('out'),life-220);setTimeout(()=>{e.remove();res(true)},life)})}
+window.alert=m=>{m=String(m);const k=dk(m);if(k=='ok'||k=='err')return flash(k,k=='ok'?'Thành công':'Thất bại',m);return dlg({k,m})};
 </script>
 <script type="module">
 try{
