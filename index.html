@@ -734,9 +734,10 @@ const usbErr=e=>{const m=String(e&&e.message||e||'');return (USB_MSG[m]||'Lỗi 
 async function rcEsc(){const f=document.getElementById('rcf'),doc=f&&f.contentDocument;
  if(!doc||!window.html2canvas)throw new Error('Thiếu bộ chụp hóa đơn (html2canvas): kiểm tra Internet rồi mở lại app');
  const body=doc.body,w=Math.max(1,body.getBoundingClientRect().width),dots=st.rcw=='58'?384:576;
- const cv=await html2canvas(body,{scale:dots/w,backgroundColor:'#ffffff',useCORS:true,logging:false});
- const H=Math.max(1,Math.round(cv.height*dots/cv.width)),c2=document.createElement('canvas');c2.width=dots;c2.height=H;
- const x=c2.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,dots,H);x.drawImage(cv,0,0,dots,H);
+ /* Giữ ĐÚNG kích thước thật như bản in máy tính: 8 chấm/mm (203dpi), nội dung sát lề trái, không kéo giãn ra hết bề ngang */
+ const cv=await html2canvas(body,{scale:8*25.4/96,backgroundColor:'#ffffff',useCORS:true,logging:false});
+ const k=cv.width>dots?dots/cv.width:1,cw=Math.max(1,Math.round(cv.width*k)),H=Math.max(1,Math.round(cv.height*k)),c2=document.createElement('canvas');c2.width=dots;c2.height=H;
+ const x=c2.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,dots,H);x.drawImage(cv,0,0,cw,H);
  const px=x.getImageData(0,0,dots,H).data,bw=dots/8,out=[0x1b,0x40];
  for(let y0=0;y0<H;y0+=240){const h=Math.min(240,H-y0);out.push(0x1d,0x76,0x30,0,bw&255,bw>>8,h&255,h>>8);
   for(let y=y0;y<y0+h;y++)for(let bx=0;bx<bw;bx++){let b=0;for(let k=0;k<8;k++){const i=(y*dots+bx*8+k)*4;if((px[i]*299+px[i+1]*587+px[i+2]*114)/1000<165)b|=0x80>>k}out.push(b)}}
