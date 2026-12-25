@@ -334,5 +334,64 @@ const on=(d,f)=>F&&F.onSnapshot(F.doc(fs,'site',d),s=>{if(s.exists()){f(s.data()
 on(PV?'draft':'config',d=>D.c=d);on('menu',d=>{D.items=d.items||[];D.logo=d.logo||''});on('posts',d=>D.posts=d.posts||[]);
 setInterval(()=>upd(),60000);
 </script>
+<style>#gf{position:fixed;inset:0;z-index:200;overflow:auto;background:#f4ece0;color:#1d130d;font:16px/1.6 'Be Vietnam Pro',sans-serif}#gf main{max-width:660px;margin:0 auto;padding:20px 14px 60px;display:grid;gap:12px}#gf section{background:#fffdf9;border-radius:12px;padding:20px;display:grid;gap:8px;min-width:0}#gf .top{border-top:10px solid var(--c)}#gf h1,#gf h2,#gf h3,#gf p{margin:0;white-space:pre-line}#gf h3{font-size:17px}#gf em,#gf [role=alert]{color:#b23b2a}#gf img{width:100%;border-radius:12px}#gf input:not([type=radio]):not([type=checkbox]),#gf textarea,#gf select{font:inherit;width:100%;padding:10px;border:1px solid #dccdb8;border-radius:8px;background:#fff;color:inherit}#gf input{accent-color:var(--c)}#gf .row{display:flex;gap:14px;flex-wrap:wrap}#gf button{font:inherit;padding:10px 24px;border:0;border-radius:99px;background:var(--c,#c4622d);color:#fff;cursor:pointer}#gf td,#gf th{padding:6px 10px;text-align:center}#gf progress{width:100%;accent-color:var(--c)}</style>
+<script>
+(async()=>{
+const ID=new URLSearchParams(location.search).get('form');if(!ID)return;
+let FORM_API=''; // có thể dán link Apps Script vào đây nếu không đọc được từ Firestore
+const h=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const R=document.createElement('div');R.id='gf';document.body.append(R);document.body.style.overflow='hidden';
+const say=(t,x='')=>R.innerHTML=`<main><section><h2>${h(t)}</h2>${x}</section></main>`;say('Đang tải biểu mẫu…');
+const P0=new URLSearchParams(location.search),EDIT=P0.get('edit')||'',DK='gfd_'+ID+EDIT;
+let F,A={},email='',page=0,hist=[],pages=[],err='';
+const P=Object.fromEntries(new URLSearchParams(location.search));
+const merge=s=>String(s||'').replace(/\{\{(.+?)\}\}/g,(_,k)=>{k=k.trim();const q=F.items.find(i=>i.title==k),v=q?A[q.id]:P[k];return Array.isArray(v)?v.join(', '):typeof v=='object'?'':v||'…'});
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+try{if(!FORM_API){const d=await(await fetch('https://firestore.googleapis.com/v1/projects/de-maman-coffee/databases/(default)/documents/site/forms')).json();FORM_API=d.fields.api.stringValue}
+const r=await(await fetch(FORM_API+'?id='+encodeURIComponent(ID)+'&edit='+encodeURIComponent(EDIT))).json();if(r.error)throw Error(r.error);F=r.form;document.title=F.title;if(r.closed)return say(F.title,`<p>${h(r.closed)}</p>`)}catch(e){return say('Không mở được biểu mẫu','<p>Kiểm tra lại đường link hoặc thử lại sau.</p>')}
+const S=F.set||{};R.style.setProperty('--c',F.color||'#c4622d');
+F.items.forEach(q=>{let o=lines(q.opts).map(x=>x.split('=>').map(s=>s.trim()));q.o=q.shuffle?mix(o):o;if(P[q.title]&&/short|long|email|phone|number|radio|select/.test(q.type))A[q.id]=P[q.title]});
+pages=[{items:[]}];F.items.forEach(q=>q.type=='section'?pages.push({head:q,items:[]}):pages.at(-1).items.push(q));
+if(S.shuffle)pages.forEach(p=>p.items=mix(p.items));
+if(EDIT)try{const d=await(await fetch(FORM_API,{method:'POST',body:JSON.stringify({a:'mine',id:ID,edit:EDIT})})).json();if(d.error)throw Error(d.error);Object.assign(A,d.answers);email=d.email||''}catch(e){return say(F.title,`<p>${h(e.message)}</p>`)}
+let saved=false;try{const d=JSON.parse(localStorage.getItem(DK));if(d){Object.assign(A,d.A);email=d.email;if(d.page<pages.length){page=d.page;hist=d.hist}saved=true}}catch(e){}
+const keepDraft=()=>{saved=true;try{localStorage.setItem(DK,JSON.stringify({email,page,hist,A:Object.fromEntries(Object.entries(A).filter(([,v])=>!(Array.isArray(v)&&v.some(x=>x&&x.data))))}))}catch(e){}};
+const drop=()=>{try{localStorage.removeItem(DK)}catch(e){}};
+const pic=u=>u?`<img src="${h(u)}" alt="">`:'';
+const head=q=>`<h3>${h(merge(q.title))}${q.req?' <em>*</em>':''}</h3>${q.desc?`<p>${h(merge(q.desc))}</p>`:''}${pic(q.img)}`;
+const opt=(q,type,name,val,on,label)=>`<label><input type="${type}" name="${name}" data-q="${q.id}" value="${h(val)}" ${on?'checked':''}> ${h(label??val)}</label>`;
+function field(q){const v=A[q.id],t=q.type,at=`data-q="${q.id}" aria-label="${h(q.title)}"`,arr=[].concat(v||[]);
+if(t=='long')return`<textarea rows="4" ${at}>${h(v)}</textarea>`;
+if(t=='select')return`<select ${at}><option value="">Chọn</option>${q.o.map(([o])=>`<option ${v==o?'selected':''}>${h(o)}</option>`).join('')}</select>`;
+if(t=='radio'||t=='check'){const ty=t=='radio'?'radio':'checkbox',known=q.o.map(x=>x[0]),other=arr.find(x=>!known.includes(x));return q.o.map(([o])=>opt(q,ty,q.id,o,arr.includes(o))).join('')+(q.other?opt(q,ty,q.id,'__o',other!=null,'Khác:')+`<input data-other="${q.id}" aria-label="Khác" value="${h(other=='__o'?'':other)}">`:'')}
+if(t=='scale'||t=='rating'){const a=t=='rating'?1:+(q.min||1),b=+(q.max||5);return`<div class="row">${Array.from({length:Math.max(0,Math.min(b-a+1,11))},(_,i)=>opt(q,'radio',q.id,a+i,v==a+i,t=='rating'?(a+i)+'★':a+i)).join('')}</div>`}
+if(/grid/.test(t))return`<div style="overflow-x:auto"><table><tr><th></th>${q.o.map(([o])=>`<th>${h(o)}</th>`).join('')}</tr>${lines(q.rows).map((r,i)=>`<tr><td>${h(r)}</td>${q.o.map(([o])=>`<td><input type="${t=='grid'?'radio':'checkbox'}" name="${q.id}_${i}" data-q="${q.id}" data-row="${h(r)}" value="${h(o)}" aria-label="${h(r+': '+o)}" ${[].concat(v?.[r]||[]).includes(o)?'checked':''}></td>`).join('')}</tr>`).join('')}</table></div>`;
+if(t=='file')return`<input type="file" multiple ${at}><small>${arr.map(f=>h(f.name)).join(', ')} Tối đa ${+q.max||10} MB mỗi tệp.</small>`;
+return`<input type="${{date:'date',time:'time',number:'number',email:'email',phone:'tel'}[t]||'text'}" ${at} value="${h(v)}">`}
+function draw(){const p=pages[page],last=next()>=pages.length;R.innerHTML=`<main>${pic(F.header)}${S.progress&&pages.length>1?`<progress max="${pages.length}" value="${page+1}"></progress>`:''}<section class="top"><h1>${h(merge(F.title))}</h1><p>${h(merge(F.desc))}</p></section>
+${p.head?`<section>${head(p.head)}</section>`:''}${page==0&&(S.email||S.once)?`<section><h3>Email <em>*</em></h3><input type="email" id="gfm" value="${h(email)}"></section>`:''}
+${p.items.map(q=>`<section>${head(q)}${q.type=='block'?'':field(q)}</section>`).join('')}<p role="alert">${h(err)}</p><div class="row">${hist.length?'<button id="bk">Quay lại</button>':''}<button id="go">${last?'Gửi':'Tiếp theo'}</button></div>${saved?'<small>Nháp được tự lưu trên thiết bị này (trừ tệp mới chọn). <a href="#" id="clr">Xóa nháp</a></small>':''}</main>`;
+const c=R.querySelector('#clr');if(c)c.onclick=e=>{e.preventDefault();drop();location.reload()};
+R.querySelector('#go').onclick=go;const b=R.querySelector('#bk');if(b)b.onclick=()=>{page=hist.pop();err='';keepDraft();draw()}}
+R.addEventListener('input',()=>setTimeout(keepDraft));R.addEventListener('change',()=>setTimeout(keepDraft));R.oninput=e=>{const x=e.target;if(x.id=='gfm')return email=x.value;const id=x.dataset.q||x.dataset.other;if(!id)return;const q=F.items.find(i=>i.id==id);
+if(q.type=='file')return;
+if(/grid/.test(q.type)){const r=x.dataset.row;A[id]={...A[id],[r]:q.type=='grid'?x.value:[...R.querySelectorAll(`[data-q="${id}"]:checked`)].filter(c=>c.dataset.row==r).map(c=>c.value)};return}
+if(q.type=='radio'||q.type=='check'){const o=R.querySelector(`[data-other="${id}"]`);if(x.dataset.other)R.querySelector(`[data-q="${id}"][value="__o"]`).checked=true;const v=[...R.querySelectorAll(`[data-q="${id}"]:checked`)].map(c=>c.value=='__o'?o.value||'__o':c.value);A[id]=q.type=='radio'?v[0]:v;return}
+A[id]=x.value};
+R.onchange=async e=>{const x=e.target;if(x.type!='file')return;const q=F.items.find(i=>i.id==x.dataset.q),fs=[...x.files];if(fs.some(f=>f.size>(+q.max||10)*1048576)){x.value='';delete A[q.id];return alert('Tệp vượt quá dung lượng cho phép')}
+A[q.id]=await Promise.all(fs.map(f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok({name:f.name,mime:f.type,data:r.result.split(',')[1]});r.readAsDataURL(f)})))};
+function next(){for(const q of pages[page].items){const o=q.o.find(o=>o[0]==A[q.id]);if(/radio|select/.test(q.type)&&o?.[1]){if(o[1]=='Gửi')return pages.length;const i=pages.findIndex((p,i)=>i>page&&p.head?.title==o[1]);if(i>0)return i}}return page+1}
+function check(q){const v=A[q.id],empty=v==null||v===''||v=='__o'||v.length===0||(/grid/.test(q.type)&&lines(q.rows).some(r=>!v[r]?.length));
+if(q.req&&empty)return'Vui lòng trả lời';if(v==null||v===''||v.length===0)return;const t=q.type,n=t=='number'?+v:v.length;
+if(t=='email'&&!/^\S+@\S+\.\S+$/.test(v))return'Email chưa đúng ở câu';if(t=='phone'&&!/^\+?[\d ]{9,15}$/.test(v))return'Số điện thoại chưa đúng ở câu';
+if(/short|long|number|check/.test(t)&&((q.min&&n<+q.min)||(q.max&&n>+q.max)))return`Cần trong khoảng ${q.min||0} đến ${q.max||'không giới hạn'} ở câu`}
+async function go(){err='';if(page==0&&(S.email||S.once)&&!/^\S+@\S+\.\S+$/.test(email))err='Nhập email hợp lệ';
+for(const q of pages[page].items){if(err||q.type=='block')continue;const m=check(q);if(m)err=m+': '+q.title}
+if(err)return draw();const n=next();if(n<pages.length){hist.push(page);page=n;keepDraft();draw();return R.scrollTo(0,0)}
+const seen=[...hist,page].flatMap(i=>pages[i].items.map(q=>q.id)),answers=Object.fromEntries(seen.filter(k=>A[k]!=null).map(k=>[k,A[k]]));
+const b=R.querySelector('#go');b.disabled=true;b.textContent='Đang gửi…';
+try{const r=await(await fetch(FORM_API,{method:'POST',body:JSON.stringify({a:'submit',id:ID,edit:EDIT,email,answers,seen})})).json();if(r.error)throw Error(r.error);drop();const u=location.origin+location.pathname+'?form='+ID,eu=u+'&edit='+r.edit;say(F.title,`<p>${h(merge(F.thanks))}</p>${r.edit?`<p>Lưu link này để sửa câu trả lời:</p><input readonly aria-label="Link sửa" value="${h(eu)}" onfocus="this.select()"><a href="${h(eu)}">Sửa câu trả lời</a>`:''}${S.again?`<a href="${h(u)}">Gửi phản hồi khác</a>`:''}`)}catch(e){err='Chưa gửi được: '+e.message;draw()}}
+draw()})();
+</script>
 </body>
 </html>
