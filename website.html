@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="page-type" content="place"><meta name="site-kind" content="other"><meta name="page-kind" content="place">
-<title>De Maman · Chúng tôi bán sản phẩm cà phê đặc sản</title>
+<title>De Maman Coffee</title>
 <meta name="description" content="De Maman: Chúng tôi bán sản phẩm cà phê đặc sản. Phin, espresso, cold brew và bánh làm trong ngày ở Hà Nội.">
 <meta property="og:title" content="De Maman"><meta property="og:description" content="Chúng tôi bán sản phẩm cà phê đặc sản.">
 <meta name="theme-color" content="#1c120c">
@@ -254,7 +254,9 @@ R.innerHTML='<main aria-busy="true"><section class="sk"></section><section class
 const wait=ms=>new Promise(o=>setTimeout(o,ms));
 const get=async u=>{for(let n=0;;n++){try{const r=await fetch(u,{signal:AbortSignal.timeout(20000)});if(r.status>=500||r.status==429)throw Error('busy');return await r.json()}catch(e){if(n>=2)throw e;await wait(600*(n+1))}}};
 const fsDoc=p=>get('https://firestore.googleapis.com/v1/projects/de-maman-coffee/databases/(default)/documents/'+p);
-const post=async(b,o)=>{FORM_API||=await apiP;let r;try{r=await(await fetch(FORM_API,{method:'POST',body:JSON.stringify(b),signal:AbortSignal.timeout(120000),...o})).json()}catch(e){throw Error(navigator.onLine===false?'Bạn đang mất mạng. Câu trả lời vẫn còn, hãy gửi lại khi có mạng':'Mạng chậm hoặc bị ngắt. Chưa rõ phản hồi đã tới quán chưa, hãy đợi một chút rồi thử lại')}if(r.error)throw Error(r.error);return r};
+const post=async(b,o,n=0)=>{FORM_API||=await apiP;let r;try{r=await(await fetch(FORM_API,{method:'POST',body:JSON.stringify(b),signal:AbortSignal.timeout(120000),...o})).json()}catch(e){throw Error(navigator.onLine===false?'Bạn đang mất mạng. Câu trả lời vẫn còn, hãy gửi lại khi có mạng':'Mạng chậm hoặc bị ngắt. Chưa rõ phản hồi đã tới quán chưa, hãy đợi một chút rồi thử lại')}if(r.error){if(n<3&&/lock|simultaneous|đang bận/i.test(r.error)){await wait(1500*(n+1));return post(b,o,n+1)}throw Error(r.error)}return r};
+// chỉ dùng cho yêu cầu đọc: gửi lại không tạo bản trùng
+const postRead=async b=>{for(let n=0;;n++){try{return await post(b)}catch(e){if(n>=2)throw e;await wait(1000*(n+1))}}};
 const merge=s=>String(s||'').replace(/\{\{(.+?)\}\}/g,(_,k)=>{k=k.trim();const q=F.items.find(i=>i.title==k),v=q?A[q.id]:P[k];return Array.isArray(v)?v.join(', '):typeof v=='object'?'':v||'…'});
 const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 function setup(form){F=form;const S=F.set||{};R.style.setProperty('--c',F.color||'#c4622d');document.title=F.title;
@@ -308,7 +310,7 @@ const n=next();if(n<pages.length){hist.push(page);page=n;keep();draw();if(EMB)pa
 if(PV){err='Đang xem trước nên không gửi phản hồi.';return draw()}
 const seen=[...hist,page].flatMap(i=>pages[i].items.map(q=>q.id)),answers=Object.fromEntries(seen.filter(k=>A[k]!=null).map(k=>[k,A[k]]));
 const b=R.querySelector('#go'),msg=pages[page].r.endMsg||F.thanks;busy=true;b.disabled=true;b.classList.add('wait');b.textContent='Đang gửi';
-try{const r=await post({a:'submit',id:ID,edit:EDIT,email,answers,seen});drop();if(r.n)post({a:'notify',n:r.n},{keepalive:true}).catch(()=>{});
+try{if(navigator.onLine===false){b.textContent='Đang chờ mạng, sẽ tự gửi';await new Promise(ok=>addEventListener('online',ok,{once:true}));b.textContent='Đang gửi'}const r=await post({a:'submit',id:ID,edit:EDIT,email,answers,seen});drop();if(r.n)post({a:'notify',n:r.n},{keepalive:true}).catch(()=>{});
 const u=location.origin+location.pathname+'?form='+ID,eu=u+'&edit='+r.edit;if(EMB)parent.postMessage({dmtop:1},'*');say(F.title,`<p>${h(merge(msg))}</p>${r.edit?`<p>Lưu link này để sửa câu trả lời:</p><input readonly aria-label="Link sửa" value="${h(eu)}" onfocus="this.select()">`:''}${S.again?`<a href="${h(u+(EMB?'&embed=1':''))}">Gửi phản hồi khác</a>`:''}`)}catch(e){err='Chưa gửi được: '+e.message;draw()}busy=false}
 if(PV){addEventListener('message',e=>{if(e.origin!=location.origin||e.source!=parent||e.data?.gf!='form')return;const y=R.scrollTop,same=page==e.data.page;setup(e.data.form);page=Math.min(e.data.page,pages.length-1);hist=page?[0]:[];draw();R.scrollTop=same?y:0});return parent.postMessage({gf:'ready'},location.origin)}
 try{
@@ -321,7 +323,7 @@ const status=apiP.then(a=>get(a+'?id='+encodeURIComponent(ID)+'&edit='+encodeURI
 let json=cached,r;
 if(!json){json=(await docP)?.fields?.json?.stringValue;if(json)LS(CK,json)}
 if(json)setup(JSON.parse(json));else{r=await status;setup(r.form);if(r.closed)return say(F.title,`<p>${h(r.closed)}</p>`)}
-if(EDIT){const d=await post({a:'mine',id:ID,edit:EDIT});Object.assign(A,d.answers);email=d.email||''}
+if(EDIT){const d=await postRead({a:'mine',id:ID,edit:EDIT});Object.assign(A,d.answers);email=d.email||''}
 const d=LS(DK);if(d){Object.assign(A,d.A);email=d.email||email;if(d.page<pages.length){page=d.page;hist=d.hist}saved=true}
 draw();
 if(cached)docP.then(doc=>{const n=doc?.fields?.json?.stringValue;if(n&&n!==cached){LS(CK,n);if(!touched&&!busy){setup(JSON.parse(n));page=Math.min(page,pages.length-1);draw()}}else if(doc?.error?.code==404)LS(CK,null)});
