@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="page-type" content="place"><meta name="site-kind" content="other"><meta name="page-kind" content="place">
-<title>De Maman · Chúng tôi bán sản phẩm cà phê đặc sản</title>
+<title>De Maman Coffee Hanoi</title>
 <meta name="description" content="De Maman: Chúng tôi bán sản phẩm cà phê đặc sản. Phin, espresso, cold brew và bánh làm trong ngày ở Hà Nội.">
 <meta property="og:title" content="De Maman"><meta property="og:description" content="Chúng tôi bán sản phẩm cà phê đặc sản.">
 <meta name="theme-color" content="#1c120c">
@@ -399,7 +399,7 @@ let F,fs;if(!FM)try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
 const {initializeApp}=await import(B+'firebase-app.js');F=await import(B+'firebase-firestore.js');
 fs=F.getFirestore(initializeApp({apiKey:"AIzaSyDOBVvnppfBhivUv0QRHPNmWYkTih067Us",authDomain:"de-maman-coffee.firebaseapp.com",projectId:"de-maman-coffee",storageBucket:"de-maman-coffee.firebasestorage.app",messagingSenderId:"1009537967944",appId:"1:1009537967944:web:66da4ae45f3adf627db57d"}))}catch(e){}
 const PV=new URLSearchParams(location.search).has('preview');
-const D={c:{},items:[],posts:[],blog:[],logo:''},$=s=>document.querySelector(s);
+const D={c:{},items:[],blog:[],logo:''},$=s=>document.querySelector(s);
 const NOW=()=>PV&&D.c._at?D.c._at:Date.now();
 const C=()=>({...DEF,...D.c,sections:{...DEF.sections,...(D.c.sections||{})}});
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -465,8 +465,7 @@ function home(){
  ${on('band')?`<section class="band" aria-label="Khoảnh khắc">${vid(c.vBand||DEF.vBand,3)}<div class="wrap"><p class="fill" id="fill">${E(c.statement).split(/\s+/).map(w=>`<span>${w}</span>`).join(' ')}</p></div></section>`:''}
  ${on('story')?`<section class="story" id="cau-chuyen"><div class="wrap"><div class="coll" data-r><div class="ph a">${img(c.aImg||P(0),'Không gian quán')}</div><div class="ph b">${img(c.aImg2||P(5),'Khách trong quán')}</div><span class="hand">pha tay mỗi sáng ↗</span></div><div data-r style="--d:2"><p class="eyebrow">câu chuyện</p><h2>${E(c.aTitle)}</h2>${String(c.aText).split(/\n\n+/).map(x=>`<p class="t">${E(x)}</p>`).join('')}<p class="hand">— ${E(name)}</p></div></div></section>
  <section class="gal"><div class="wrap"><p class="eyebrow" data-r>một ngày ở quán</p><h2 data-r>những khoảnh khắc <em>nhỏ</em></h2></div><div class="gs">${gal.map((g,i)=>`<figure class="gf" data-r style="--d:${i%3};margin:0">${ph((c.gal&&c.gal[i])||P(g[0]),g[1],g[0])}<span class="hand">${g[1]}</span></figure>`).join('')}</div></section>`:''}
- ${live().length?`<section id="viet-moi"><div class="wrap"><p class="eyebrow" data-r>đọc ở quán</p><h2 data-r>bài viết <em>mới</em></h2><div class="bgrid">${live().slice(0,3).map(card).join('')}</div><p style="margin-top:36px" data-r><a class="btn ghost" href="#bai-viet">xem tất cả bài viết →</a></p></div></section>`:''}
- ${on('posts')&&D.posts.length?`<section class="posts" id="tin-tuc"><div class="wrap"><p class="eyebrow" data-r>tin từ quán</p><h2 data-r>có gì <em>mới</em></h2><div class="grid">${D.posts.slice(0,6).map((p,i)=>`<a class="post" data-r style="--d:${i%3}" href="#bai-${E(p.id)}">${ph(p.i,p.t,i+3)}<small>${E(p.y)}</small><h3>${E(p.t)}</h3><p>${E((p.b||'').slice(0,110))}${(p.b||'').length>110?'…':''}</p></a>`).join('')}</div></div></section>`:''}
+ ${on('posts')&&live().length?`<section id="tin-tuc"><div class="wrap"><p class="eyebrow" data-r>tin từ quán</p><h2 data-r>bài viết <em>mới</em></h2><div class="bgrid">${live().slice(0,6).map(card).join('')}</div><p style="margin-top:36px" data-r><a class="btn ghost" href="#bai-viet">xem tất cả bài viết →</a></p></div></section>`:''}
  ${on('locs')&&locs.length?`<section class="locs" id="dia-diem"><div class="bgi">${img(c.locImg||P(9),'')}</div><div class="wrap"><p class="eyebrow" data-r>địa điểm</p><h2 data-r>ghé quán <em>một lát</em></h2><div class="lg">${locs.map((l,i)=>`<div class="loc" data-r style="--d:${i}"><h3>${E(l.name)}</h3>${l.street?`<p>${E(l.street)}</p>`:''}${l.hours?`<p>${E(l.hours)}</p>`:''}${l.phone?`<p><a href="tel:${E(l.phone)}">${E(l.phone)}</a></p>`:''}${l.street?`<a class="btn ghost" href="${map(c,l.street)}" target="_blank" rel="noopener">chỉ đường →</a>`:''}</div>`).join('')}</div></div></section>`:''}`;
  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;const y=scrollY;home();scrollTo(0,y)});fx();
 }
@@ -485,16 +484,17 @@ function chrome(){
  const A=c.ann||{},Z=c.closed||{};
  $('#top').innerHTML=(A.text&&vis(A)?`<div class="ann">${A.link?`<a href="${E(A.link)}">${E(A.text)}</a>`:E(A.text)}</div>`:'')+(Z.text&&vis(Z)?`<div class="closed">${E(Z.text)}</div>`:'');
  const lg=D.logo||LOGO;$('#logo').innerHTML=`<img src="${E(lg)}" alt="${E(c.brand)}">`;
- $('#nav').innerHTML=`${c.sections.menu!='Ẩn'?'<a href="#thuc-don">thực đơn</a>':''}${c.sections.story!='Ẩn'?'<a href="#cau-chuyen">câu chuyện</a>':''}${pg.filter(p=>p.nav!='Ẩn').map(p=>`<a href="#trang-${slug(p.title)}">${E(p.title)}</a>`).join('')}${D.posts.length&&c.sections.posts!='Ẩn'?'<a href="#tin-tuc">tin tức</a>':''}${live().length?'<a href="#bai-viet">bài viết</a>':''}${c.sections.locs!='Ẩn'?'<a href="#dia-diem">địa điểm</a>':''}`;
+ $('#nav').innerHTML=`${c.sections.menu!='Ẩn'?'<a href="#thuc-don">thực đơn</a>':''}${c.sections.story!='Ẩn'?'<a href="#cau-chuyen">câu chuyện</a>':''}${pg.filter(p=>p.nav!='Ẩn').map(p=>`<a href="#trang-${slug(p.title)}">${E(p.title)}</a>`).join('')}${live().length?'<a href="#bai-viet">bài viết</a>':''}${c.sections.locs!='Ẩn'?'<a href="#dia-diem">địa điểm</a>':''}`;
  $('#ft').innerHTML=`<div class="lg2"><img src="${E(lg)}" alt="${E(c.brand)}"><p>${E(c.tag)}</p>${c.hours?`<p>${E(c.hours)}</p>`:''}</div><div>${[c.fb&&`<a href="${E(c.fb)}" target="_blank" rel="noopener">facebook</a>`,c.ig&&`<a href="${E(c.ig)}" target="_blank" rel="noopener">instagram</a>`,c.email&&`<a href="mailto:${E(c.email)}">${E(c.email)}</a>`].filter(Boolean).join('')}<p style="margin-top:12px">© ${new Date(NOW()).getFullYear()} ${E(c.brand)}</p></div>`;
 }
 /* ---- bài viết ---- */
-const live=()=>D.blog.filter(p=>p.at<=NOW());
+const live=()=>{const t=new Date(NOW()).toLocaleDateString('sv-SE');return D.blog.filter(p=>p.show!='app'&&p.at<=NOW()&&(!p.until||p.until>=t))};
+const typeOf=p=>p.type||p.cat||'Tin tức';
 const day=t=>new Date(t).toLocaleDateString('vi-VN');
-function card(p,i){return`<a class="post" data-r style="--d:${i%3}" href="#viet-${E(p.id)}">${ph(p.cover,p.title,i+2)}<small>${E(p.cat||day(p.at))}</small><h3>${E(p.title)}</h3><p>${E(p.excerpt)}</p></a>`}
+function card(p,i){return`<a class="post" data-r style="--d:${i%3}" href="#viet-${E(p.id)}">${ph(p.cover,p.title,i+2)}<small>${p.pin?'📌 ':''}${E(typeOf(p))} · ${day(p.at)}</small><h3>${E(p.title)}</h3><p>${E(p.excerpt)}</p></a>`}
 let bcat='';
-function blogList(){const L=live(),cats=[...new Set(L.map(p=>p.cat).filter(Boolean))];if(!cats.includes(bcat))bcat='';
- $('#main').innerHTML=`<section><div class="wrap"><p class="eyebrow">${E(C().brand)}</p><h2>bài <em>viết</em></h2>${cats.length?`<div class="chips">${['',...cats].map(x=>`<button class="chip" aria-pressed="${x==bcat}" data-b="${E(x)}">${E(x||'tất cả')}</button>`).join('')}</div>`:''}<div class="bgrid">${L.filter(p=>!bcat||p.cat==bcat).map(card).join('')||'<p>Chưa có bài viết nào.</p>'}</div></div></section>`;
+function blogList(){const L=live(),cats=[...new Set(L.map(typeOf))];if(!cats.includes(bcat))bcat='';
+ $('#main').innerHTML=`<section><div class="wrap"><p class="eyebrow">${E(C().brand)}</p><h2>bài <em>viết</em></h2>${cats.length?`<div class="chips">${['',...cats].map(x=>`<button class="chip" aria-pressed="${x==bcat}" data-b="${E(x)}">${E(x||'tất cả')}</button>`).join('')}</div>`:''}<div class="bgrid">${L.filter(p=>!bcat||typeOf(p)==bcat).map(card).join('')||'<p>Chưa có bài viết nào.</p>'}</div></div></section>`;
  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bcat=b.dataset.b;blogList()});fx()}
 const FSDOC='https://firestore.googleapis.com/v1/projects/de-maman-coffee/databases/(default)/documents/site/';
 let shown='';
@@ -504,15 +504,17 @@ async function article(id){const p=live().find(x=>x.id==id),key=p&&id+':'+p.u;
  if(!document.getElementById('dma-css')){document.head.insertAdjacentHTML('beforeend',`<link rel="stylesheet" href="${DMA.FONTS}"><style id="dma-css">${DMA.CSS}</style>`)}
  if(!p){if(D.blogReady)$('#main .art').textContent='Bài viết không còn hiển thị.';return}
  shown=key;document.title=p.title+' · '+C().brand;
- $('#ahead').innerHTML=`<p class="eyebrow">${E(p.cat||'bài viết')} · ${day(p.at)}</p><h1>${E(p.title)}</h1>${p.cover?`<img class="cover" src="${E(gd(p.cover))}" alt="">`:''}`;
+ $('#ahead').innerHTML=`<p class="eyebrow">${E(typeOf(p))} · ${day(p.at)}</p><h1>${E(p.title)}</h1>${p.cover?`<img class="cover" src="${E(gd(p.cover))}" alt="">`:''}${p.video?`<video class="cover" src="${E(p.video)}" controls muted playsinline></video>`:''}`;
+ let cta=$('#acta');if(!cta){cta=document.createElement('p');cta.id='acta';$('#main .art').after(cta)}
+ cta.innerHTML=p.cta&&/^https?:\/\//i.test(p.link||'')?`<a class="btn" href="${E(p.link)}" target="_blank" rel="noopener">${E(p.cta)} →</a>`:'';
  const paint=html=>{const el=$('#main .art');if(!el||el.dataset.id!=id)return;el.style.setProperty('--lh',p.lh||1.5);el.style.setProperty('--gap',p.gap||'.6em');DMA.render(el,html,f=>location.pathname+'?form='+encodeURIComponent(f)+'&embed=1');el.removeAttribute('aria-busy')};
  let c;try{c=JSON.parse(localStorage.getItem('dm_a_'+id))}catch(e){}
  if(c&&c.u==p.u)return paint(c.html);
  try{const j=await(await fetch(FSDOC+'bl_'+encodeURIComponent(id))).json(),html=j.fields.html.stringValue;paint(html);try{localStorage.setItem('dm_a_'+id,JSON.stringify({u:p.u,html}))}catch(e){}}
  catch(e){shown='';const el=$('#main .art');if(el)el.textContent='Chưa tải được bài viết, hãy thử tải lại trang.'}}
 function route(){
- const c=C(),h=decodeURIComponent(location.hash.slice(1)),pg=(c.pages||[]).find(p=>vis(p)&&'trang-'+slug(p.title)==h),po=D.posts.find(p=>'bai-'+p.id==h);
- if(h.startsWith('viet-')&&h!='viet-moi')article(h.slice(5));else if(h=='bai-viet')blogList();else if(pg)sub(pg.title,pg.img,pg.body,'trang',pg.title);else if(po)sub(po.t,po.i,po.b,po.y||'tin từ quán',po.id);else{home();if(h&&document.getElementById(h))document.getElementById(h).scrollIntoView()}
+ const c=C(),h=decodeURIComponent(location.hash.slice(1)),pg=(c.pages||[]).find(p=>vis(p)&&'trang-'+slug(p.title)==h);
+ if(h.startsWith('viet-')&&h!='viet-moi')article(h.slice(5));else if(h=='bai-viet')blogList();else if(pg)sub(pg.title,pg.img,pg.body,'trang',pg.title);else if(h.startsWith('bai-'))article('p'+h.slice(4));else{home();if(h&&document.getElementById(h))document.getElementById(h).scrollIntoView()}
  $('#nav').classList.remove('open');$('#mb').setAttribute('aria-expanded','false');
 }
 $('#mb').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#mb').setAttribute('aria-expanded',o)};
@@ -520,7 +522,7 @@ addEventListener('hashchange',route);
 let sig='';const upd=(f)=>{chrome();const c=C(),s=JSON.stringify([D,[c.ann||{},c.closed||{},...(c.pages||[])].map(vis),live().length]);if(f||s!==sig){sig=s;route()}};
 if(!FM){upd(1);
 const on=(d,f)=>F&&F.onSnapshot(F.doc(fs,'site',d),s=>{if(s.exists()){f(s.data());upd()}},()=>{});
-on(PV?'draft':'config',d=>D.c=d);on('menu',d=>{D.items=d.items||[];D.logo=d.logo||''});on('posts',d=>D.posts=d.posts||[]);on('blog',d=>{D.blog=d.items||[];D.blogReady=1});
+on(PV?'draft':'config',d=>D.c=d);on('menu',d=>{D.items=d.items||[];D.logo=d.logo||''});on('blog',d=>{D.blog=d.items||[];D.blogReady=1});
 if(F)F.getDoc(F.doc(fs,'site','blog')).then(s=>{if(!s.exists()){D.blogReady=1;upd(1)}},()=>{});
 setInterval(()=>upd(),60000);}
 </script>
